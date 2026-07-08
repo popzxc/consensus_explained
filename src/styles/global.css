@@ -408,6 +408,107 @@ details.aside p:last-child { margin-bottom: 0.3rem; }
   max-width: 48%;
 }
 
+/* ---- crypto widgets (chapter 5) --------------------------------------------- */
+
+.keyrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  margin: 0.4rem 1rem;
+  font-size: 0.84rem;
+}
+.keyrow .kname { font-weight: 600; min-width: 5.2rem; }
+.keyrow .khex {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.keyrow .verdict { margin-left: auto; font-family: var(--mono); font-size: 0.8rem; white-space: nowrap; }
+.keyrow .verdict.ok { color: var(--ok); }
+.keyrow .verdict.bad { color: var(--danger); }
+
+.aggcard {
+  margin: 0.8rem 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--ok);
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.aggcard.bad { border-color: var(--danger); }
+.aggcard .khex { font-family: var(--mono); font-size: 0.74rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.msgbox {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.4rem 1rem 0.8rem;
+  flex-wrap: wrap;
+}
+.msgbox input[type='text'] {
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  flex: 1 1 14rem;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+}
+
+/* hex dump inspector */
+.hexdump {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.75;
+  padding: 0.6rem 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.hexdump .off { color: #484f58; margin-right: 0.7rem; user-select: none; }
+.hexdump .b { padding: 0.08rem 0.06rem; border-radius: 3px; cursor: pointer; }
+.hexdump .b.dim { opacity: 0.85; }
+.hexdump .b.selected { outline: 1px solid #e6edf3; }
+
+.fieldlegend { padding: 0.2rem 1rem 0.6rem; font-size: 0.8rem; }
+.fieldlegend table { display: table; margin: 0.4rem 0; width: 100%; font-size: 0.78rem; }
+.fieldlegend td, .fieldlegend th { padding: 0.28rem 0.55rem; }
+.fieldlegend tr { cursor: pointer; }
+.fieldlegend tr.selected td { background: var(--panel-2); }
+.fieldlegend .swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin-right: 0.4rem; vertical-align: -0.05rem; }
+.fieldlegend .fval { font-family: var(--mono); font-size: 0.72rem; overflow-wrap: anywhere; }
+
+.checklist { list-style: none; margin: 0.4rem 1rem; padding: 0; font-family: var(--mono); font-size: 0.82rem; }
+.checklist li { padding: 0.15rem 0; }
+.checklist .ok { color: var(--ok); }
+.checklist .bad { color: var(--danger); }
+
+/* threshold shares */
+.sharegrid { display: flex; flex-wrap: wrap; gap: 0.7rem; padding: 0.4rem 1rem; }
+.sharecard {
+  flex: 1 1 8.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  padding: 0.55rem 0.7rem;
+  font-size: 0.82rem;
+}
+.sharecard label { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; font-weight: 600; }
+.sharecard input[type='checkbox'] { accent-color: var(--accent); width: 1rem; height: 1rem; }
+.sharecard .khex { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); overflow-wrap: anywhere; }
+
+.attempts { list-style: none; margin: 0.5rem 1rem; padding: 0; font-family: var(--mono); font-size: 0.78rem; }
+.attempts li { padding: 0.12rem 0; color: var(--muted); }
+.attempts .ok { color: var(--ok); }
+.attempts .bad { color: var(--danger); }
+.attempts .same { color: var(--gold); }
+
 /* ---- misc ------------------------------------------------------------------ */
 
 .pathref { font-family: var(--mono); font-size: 0.85em; overflow-wrap: anywhere; }

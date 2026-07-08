@@ -104,6 +104,14 @@ Defined once in `src/site.ts` (names, colors, blurbs). Rules:
   gets verified against the repo at writing time, and phrased so that drift degrades
   gracefully (prefer "the intro chapter of the consensus docs" + path over deep line
   numbers).
+- **Never hard-code deployment status into prose.** "What we run today" rots the
+  moment the roadmap moves (rule added after review feedback on chapter 5: the
+  multisig-vs-threshold section originally said which scheme was deployed — but
+  DKG/VRF may land before the team even reads it). Present design alternatives as
+  peers with their tradeoffs, keep the evolution-supporting facts (e.g. "the
+  certificate format carries a `scheme` field"), and point at the code as the source
+  of truth for what's currently in use. This matters most in the repo-heavy
+  chapters (6–8): teach the option space, let `types.rs` say what's deployed.
 - The reference docs in `zksync-os-server/docs/src/consensus/` remain the source of
   truth. This guide teaches; it never contradicts. If we find them disagreeing, the
   guide yields and we file the discrepancy.

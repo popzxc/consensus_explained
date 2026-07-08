@@ -51,8 +51,10 @@ src/
 - **Deterministic widgets.** Seeded randomness only; Reset replays the identical run.
 - **Honest simulations.** Outcomes emerge from real mechanism logic (vote counting,
   quorum checks), never from a scripted `if`.
-- **No runtime dependencies** beyond Astro itself; widgets are hand-rolled SVG/DOM.
-  (The signatures chapter will add `@noble/curves` to run real BLS12-381 in-browser.)
+- **Minimal runtime dependencies**: Astro, plus `@noble/curves`/`@noble/hashes` for
+  the signatures chapter — real BLS12-381 in-browser, loaded only on that page
+  (widgets are code-split via dynamic imports in `src/widgets/index.ts`). All
+  library specifics live behind `src/crypto/bls.ts`.
 - Prose and pedagogy rules live in [TONE.md](TONE.md).
 
 ## Adding a chapter
@@ -73,8 +75,8 @@ The full arc (statuses live in `src/site.ts` and on the cover page):
 1. One sequencer is a promise — *planned*
 2. **Agreement by arithmetic — live (pilot)**
 3. A short history of not trusting each other — *planned*
-4. Simplex, live — *planned; flagship simulator*
-5. Signatures & certificates — *planned; real BLS in-browser*
+4. **Simplex, live — live (flagship simulator)**
+5. **Signatures & certificates — live (real BLS in-browser)**
 6. Commonware: the parts we stand on — *planned*
 7. How it lives in our node — *planned*
 8. Now you're dangerous (ops & evolution) — *planned*

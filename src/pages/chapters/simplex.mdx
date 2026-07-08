@@ -24,9 +24,11 @@ consensus protocol is really an assembly line of one-shot decisions, and the uni
 that line is the **view**: a numbered slot of time in which exactly one validator — the
 view's **leader** — gets to propose one block, and everyone votes on it.
 
-Who leads? In our setup it's simply round-robin: view 0 is Theodora's, view 1 is
-Basil's, and so on around the table, forever. No elections, no drama — the drama comes
-from what happens *inside* a view when its leader is slow, asleep, or lying.
+Who leads? In this guide's committee it's simply round-robin: view 0 is Theodora's,
+view 1 is Basil's, and so on around the table, forever. (Real networks pick their own
+rotation — some deliberately make it unpredictable; chapter 5 touches how.) No
+elections, no drama — the drama comes from what happens *inside* a view when its
+leader is slow, asleep, or lying.
 
 And the protocol our committee runs is [Simplex](https://eprint.iacr.org/2023/463) —
 a deliberately minimal BFT protocol (the name is the thesis). One view of Simplex is

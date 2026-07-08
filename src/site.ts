@@ -58,7 +58,8 @@ export const CHAPTERS: Chapter[] = [
     slug: 'signatures',
     title: 'Signatures & certificates',
     tagline: 'Real BLS in your browser. Aggregation, thresholds, light clients.',
-    status: 'soon',
+    status: 'live',
+    minutes: 17,
   },
   {
     slug: 'commonware',
