@@ -4,11 +4,13 @@
 import { initGenerals } from './generals';
 import { initQuorum } from './quorum';
 import { initForkPuzzle } from './forkPuzzle';
+import { initSimplex } from './simplex/widget';
 
 const REGISTRY: Record<string, (host: HTMLElement) => void> = {
   generals: initGenerals,
   quorum: initQuorum,
   'fork-puzzle': initForkPuzzle,
+  simplex: initSimplex,
 };
 
 export function hydrateWidgets(): void {

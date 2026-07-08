@@ -140,6 +140,19 @@ export class Sim<S> {
     this.crashed[node] = true;
   }
 
+  /** Bring a crashed node back. Its state survived (it "kept its journal");
+   *  the protocol should be poked via deliver() so it can re-arm timers. */
+  revive(node: number): void {
+    this.crashed[node] = false;
+  }
+
+  /** Inject a message directly into a node, bypassing the network — used by
+   *  widgets to poke a protocol (e.g. a wake-up after revive). */
+  deliver(node: number, from: number, msg: Message): void {
+    if (this.crashed[node]) return;
+    this.protocol.onMessage(this.ctxFor(node), from, msg);
+  }
+
   /** Process every event up to (and including) virtual time t. */
   advanceTo(t: number): void {
     while (this.queue.length > 0 && this.queue[0]!.at <= t) {

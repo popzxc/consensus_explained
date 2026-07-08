@@ -39,6 +39,11 @@ one job.
 - **Prose must stand alone.** Widgets illustrate and let people *verify* claims by
   poking; the argument itself lives in the text. Someone skimming on a phone still
   gets the chapter.
+- **Never let a reader meet a widget cold.** Immediately before every widget: 2–5
+  sentences saying what the scene shows, what the moving parts stand for, and the
+  first thing to try. If the widget has multiple things worth trying, give them as a
+  short numbered mission list. (Rule added after review feedback on the pilot: the
+  quorum game confused first readers who hadn't been told what the two arcs were.)
 - **Open with a scene, not a definition.** Definitions come after the reader has felt
   the problem.
 - **Every chapter ends with:** (1) a "break it" interactive challenge, (2) a takeaways

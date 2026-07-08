@@ -51,7 +51,8 @@ export const CHAPTERS: Chapter[] = [
     slug: 'simplex',
     title: 'Simplex, live',
     tagline: 'Views, three kinds of votes, and a committee you can break.',
-    status: 'soon',
+    status: 'live',
+    minutes: 18,
   },
   {
     slug: 'signatures',

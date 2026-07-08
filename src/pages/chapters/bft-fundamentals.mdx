@@ -125,7 +125,16 @@ n ≥ 3f + 1
 
 That's it. That's the famous number. Not a convention, not a safety margin someone
 picked in a design review — the exact point where "don't wait forever" and "never fork"
-can both hold. Now try to break it with your own hands:
+can both hold. Now try to break it with your own hands.
+
+Here's the scene below: the circle is a committee, and the two arcs are two
+certificates *being assembled* — the blue one gathering signatures for some block A,
+the gold one for a **conflicting** block B at the same height. That's precisely the
+disaster from step 3: if both ever fill up, the chain forks. An arc collects a
+signature from every validator it covers, and each needs a full quorum of `q`. Your
+job is Justinian's dream assignment: **rotate the arcs** (the `⟲ ⟳` buttons) to find a
+position where they share no honest validator — then, when the arithmetic defeats
+you, try the button that cheats it.
 
 <W kind="quorum" />
 
