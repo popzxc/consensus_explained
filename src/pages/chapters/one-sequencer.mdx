@@ -1,0 +1,170 @@
+---
+layout: ../../layouts/Chapter.astro
+title: One sequencer is a promise
+slug: one-sequencer
+subtitle: What the proofs already bought, the three verbs they can't see, and the price of fixing it.
+---
+
+import W from '../../components/W.astro';
+
+<div class="takeaways">
+<h3>What you'll walk away with</h3>
+<ul>
+<li>What validity proofs actually promise — and the exact boundary where that promise ends</li>
+<li>The three failure verbs — <strong>stop</strong>, <strong>censor</strong>, <strong>reorder</strong> — that leave every proof green</li>
+<li>What a committee buys, what it honestly can't, and why the price is the rest of this guide</li>
+</ul>
+</div>
+
+## The word "the"
+
+Your chain is having a good day. Transactions arrive at the RPC, the sequencer orders
+them into blocks, the VM executes them, and batches settle to L1 under validity proofs —
+L1 checks the math before it believes a word. Nobody can forge a signature. Nobody can
+mint tokens out of nowhere. Nobody, *including the operator*, can make the chain lie
+about state. That last sentence is remarkable, it is true, and this guide starts by
+taking it completely seriously.
+
+So here's the question this chapter exists to sharpen: if the math is already
+bulletproof, what's left to go wrong?
+
+Read the phrase we all say without noticing: **the** sequencer. One process, one
+operator, holding the only pen. Everything that follows is about that definite article.
+
+## What the proofs already bought
+
+It's worth being precise about the strong part first, because the rest of the chapter
+leans on it. A validity proof certifies a state transition: *given these transactions
+in this order, the new state is exactly this*. Wrong execution, invented balances,
+skipped signature checks — all mathematically impossible to slip past L1. Fraud isn't
+deterred; it's excluded. Most of finance never gets a guarantee this hard.
+
+Now look at the shape of that sentence. The proof takes the transaction list and its
+order as *input*. It certifies what was computed **from** that input. Who chose the
+input — and whether anyone gets to choose one at all today — is entirely outside the
+theorem. That's not a flaw in the proofs; it was never their job. But it draws a sharp
+boundary, and the boundary is the point:
+
+> Validity proofs constrain **what** is computed — never **whether**, **for whom**, or
+> **in what order**.
+
+Three loopholes. Each one is a verb, and each one is an ordinary Tuesday for whoever
+holds the only pen.
+
+## Stop, censor, reorder
+
+**Stop.** The sequencer halts — a crash, a cloud region on fire, a very official letter
+on corporate letterhead. No new blocks, so no new proofs, so nothing for L1 to reject.
+Every balance on the chain is frozen mid-air, and the proof system's verdict on all of
+it is a serene green checkmark, because validity was never about *whether* the chain
+moves. Liveness is not the proofs' department. And notice the recovery story: the same
+single operator coming back. There is no second pen.
+
+**Censor.** Subtler, and nastier. The sequencer includes everyone's transactions except
+yours. No rule of mathematics is violated — a proof certifies the transactions that
+*were* included and says nothing about the ones that weren't. From the outside,
+"the operator is deaf to you specifically" and "your transaction never arrived" are
+indistinguishable. Selective deafness is invisible to validity.
+
+**Reorder.** The profitable one. Whoever orders transactions can see your trade coming
+and place their own right in front of it. Ordering power is worth real money — the
+acronym MEV exists because of it — and here's the uncomfortable part: *every* ordering
+produces a perfectly valid proof. An operator could run this business indefinitely
+without breaking a single rule the proof system knows about.
+
+None of these are exotic attacks. They are the default powers of a single sequencer,
+available every block, and the only thing standing between you and all three is the
+operator's continued good behavior. Today that trust is earned and fine. The point of
+consensus is to make it *unnecessary*.
+
+## The fix, and its price
+
+The fix has one shape: take the pen away from one process and hand it to a
+**committee**. Say four validators, run by operators who do not trust each other.
+Leadership over "what's the next block" rotates every block or two; a block counts only
+once enough of the committee has signed off on it. Now walk the verbs again:
+
+- **Stop** requires stopping *most of them at once*. One validator napping is routine —
+  the others keep sequencing, and the nap costs one turn.
+- **Censor** requires *everyone* to refuse you. Your transaction gossips to the whole
+  committee; the pen changes hands in moments; one honest leader is enough to include
+  you.
+- **Reorder** — honest accounting here — is *diluted, not extinguished*. Each leader
+  still orders its own block. But nobody holds the pen for long, and peers re-execute
+  every block before vouching for it, so ordering power comes in short, audited turns.
+
+What the committee promises, precisely, fits in two sentences you'll see derived in the
+next chapter: **safety** (no two conflicting blocks ever finalized — no forks, no
+takebacks) and **liveness** (the chain keeps growing while enough of the committee is
+honest and reachable). Strictly stronger than one operator's word — and strictly more
+machinery.
+
+That machinery is the price tag, and it's honest work: four machines that must agree,
+byzantine members who may lie, leaders that die mid-sentence, votes that are
+signatures, certificates that must outlive the software that made them. Every one of
+those phrases is a chapter of this guide. By the end of it, "how does our chain decide
+anything" will feel like arithmetic, not folklore.
+
+<details class="aside">
+<summary>For the rigor-minded: what if the math itself breaks?</summary>
+
+Everything above assumes the proving cryptography holds — the three verbs need no
+broken math at all. But suppose it breaks: forged proofs verify. With a single
+sequencer, the proof was the only check on execution, so fiction settles as smoothly
+as truth. A committee changes this too, almost by accident: validators never use
+proofs to judge each other's blocks — every peer *re-executes* every proposal before
+signing it (the our-node chapter makes this precise). A forged block finds no quorum,
+and "lie about state" becomes a compound attack: break the cryptography *and* corrupt
+most of the committee. Defense in depth, bought with the same vote arithmetic.
+
+</details>
+
+## Your turn: ruin someone's day
+
+The scene below is this whole chapter in one box. You're on the left, sending a
+transaction. The machine in the middle holds the pen — one sequencer, for now. Blocks
+come out on the right, each stamped with a small **pen dot**: the color of whoever led
+that block. The badge at the bottom is the validity-proof verdict for everything on
+screen. You control the operator's worst instincts. Missions:
+
+1. Fire each verb — **stop**, **censor you**, **reorder you** — and watch the one thing
+   that never changes: the badge. You are watching the exact boundary of what proofs
+   can see.
+2. Swap in the committee and fire the verbs again, watching the *chain* this time.
+   Censored, you land one block late, under a different leader's pen. Reordered, the
+   damage shrinks from between-blocks to inside one leader's own block.
+3. Look closely at **reorder** against the committee — the caption promises less than
+   "fixed". That restraint is deliberate; overclaiming here would be a lie, and you'd
+   be right not to trust the rest of the guide.
+4. Bonus, after the verbs: the flask, kept apart on purpose. It attacks the
+   mathematics itself — the badge's one genuine red state — and what the committee
+   does about even that is worth reading twice.
+
+<W kind="promise-machine" />
+
+<div class="takeaways">
+<h3>The four things to keep</h3>
+<ul>
+<li>Validity proofs make forged state <em>impossible</em> — even for the operator. That guarantee is real, and consensus never weakens it.</li>
+<li>Proofs certify <strong>what</strong> was computed from a given transaction order — never whether the chain moves, who gets in, or who goes first.</li>
+<li>So a single sequencer is a single point of <em>trust</em> — for liveness, inclusion, and ordering. Stop, censor, reorder: all proof-invisible.</li>
+<li>A committee turns that trust into vote arithmetic — stopping needs mass failure, censoring needs unanimity, reordering gets diluted and audited. The cost is coordination: the rest of this guide.</li>
+</ul>
+</div>
+
+## Where this lives in our stack
+
+- The reference docs open with exactly this chapter's argument, compressed to one
+  paragraph — <span class="pathref">docs/src/consensus/intro.md</span>, "The problem".
+  That page is where the guide's vocabulary and the repo's vocabulary meet.
+- Both worlds you just toggled between exist in the codebase as a configuration fact:
+  <span class="pathref">docs/src/consensus/enabling.md</span>, "The two modes" —
+  <code>consensus.enabled = false</code> is the single-sequencer node, unchanged;
+  <code>consensus.enabled = true</code> puts the same node on a committee, as a
+  validator or an observer. Every chain starts its life in the first mode; this guide
+  is about earning the second.
+
+**Next:** the committee only works if "enough of them signed" actually means something.
+How many is enough? Why can't a liar and a napper eat the same margin twice? One
+inequality — <code>n ≥ 3f + 1</code> — settles it, and you can derive it yourself in
+about four lines. That's chapter 2: agreement, by arithmetic.

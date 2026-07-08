@@ -31,8 +31,9 @@ export const CHAPTERS: Chapter[] = [
   {
     slug: 'one-sequencer',
     title: 'One sequencer is a promise',
-    tagline: 'What we run today, and what could go wrong.',
-    status: 'soon',
+    tagline: 'What validity proofs promise, what they can\'t, and why a committee.',
+    status: 'live',
+    minutes: 8,
   },
   {
     slug: 'bft-fundamentals',
@@ -45,7 +46,8 @@ export const CHAPTERS: Chapter[] = [
     slug: 'history',
     title: 'A short history of not trusting each other',
     tagline: 'PBFT → Tendermint → HotStuff → Simplex, each one a response to pain.',
-    status: 'soon',
+    status: 'live',
+    minutes: 12,
   },
   {
     slug: 'simplex',
@@ -65,7 +67,8 @@ export const CHAPTERS: Chapter[] = [
     slug: 'commonware',
     title: 'Commonware: the parts we stand on',
     tagline: 'The library ideology, the crates we pin, the traits we implement.',
-    status: 'soon',
+    status: 'live',
+    minutes: 14,
   },
   {
     slug: 'our-node',

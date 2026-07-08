@@ -6,11 +6,17 @@
 // should never ride along on a chapter about message passing.
 
 const REGISTRY: Record<string, () => Promise<(host: HTMLElement) => void>> = {
+  'promise-machine': () => import('./promiseMachine').then((m) => m.initPromiseMachine),
   generals: () => import('./generals').then((m) => m.initGenerals),
+  lineage: () => import('./lineage').then((m) => m.initLineage),
+  'bft-designer': () => import('./bftDesigner').then((m) => m.initBftDesigner),
   quorum: () => import('./quorum').then((m) => m.initQuorum),
   'fork-puzzle': () => import('./forkPuzzle').then((m) => m.initForkPuzzle),
   simplex: () => import('./simplex/widget').then((m) => m.initSimplex),
   'bls-playground': () => import('./blsPlayground').then((m) => m.initBlsPlayground),
+  'crate-map': () => import('./crateMap').then((m) => m.initCrateMap),
+  'seam-stack': () => import('./seamStack').then((m) => m.initSeamStack),
+  determinism: () => import('./determinism').then((m) => m.initDeterminism),
   certificate: () => import('./certificate').then((m) => m.initCertificate),
   threshold: () => import('./threshold').then((m) => m.initThreshold),
 };

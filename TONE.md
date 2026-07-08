@@ -82,6 +82,12 @@ Defined once in `src/site.ts` (names, colors, blurbs). Rules:
 - Every widget: a Reset control, `prefers-reduced-motion` respected (start paused),
   real `<button>`/`<input>` elements, an `aria-label` on the SVG scene, and a
   one-sentence "what to notice" note in the frame's footer.
+- **The scene must agree with the caption.** If a caption claims a behavioral
+  difference (included vs. censored, diluted vs. unlimited), the pixels must draw
+  that difference — a caption narrating what the picture contradicts is the
+  honest-simulation rule failing at the visual layer. (Rule added after chapter 1
+  review: the committee-censor caption promised inclusion while the chain still
+  drew the transaction excluded.)
 - Widget source code is a teaching artifact: comment the *teaching intent* at the top
   of each file, write "stupid" readable code, no cleverness.
 
@@ -115,3 +121,10 @@ Defined once in `src/site.ts` (names, colors, blurbs). Rules:
 - The reference docs in `zksync-os-server/docs/src/consensus/` remain the source of
   truth. This guide teaches; it never contradicts. If we find them disagreeing, the
   guide yields and we file the discrepancy.
+- **Every "go read this" exit lands in our repo.** External codebases that informed
+  the design may be acknowledged generically when it genuinely helps the narrative,
+  but the guide never routes readers to them — the team's scarce attention goes to
+  our stack first; once fluent, people find the wider ecosystem on their own.
+  Papers and specs (PBFT, Simplex, commonware docs) are fine to link: they're
+  references, not codebases to go live in. (Rule added at the ch1+ch3 slice, owner
+  request.)

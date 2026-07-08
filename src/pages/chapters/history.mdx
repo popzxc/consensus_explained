@@ -1,0 +1,195 @@
+---
+layout: ../../layouts/Chapter.astro
+title: A short history of not trusting each other
+slug: history
+subtitle: PBFT to Tendermint to HotStuff to Simplex — every protocol is a grudge against the one before.
+---
+
+import W from '../../components/W.astro';
+
+<div class="takeaways">
+<h3>What you'll walk away with</h3>
+<ul>
+<li>The whole family tree, as a chain of reactions: each protocol answers its predecessor's specific pain</li>
+<li>One skeleton under all of them — rotating leaders, quorum votes, certificates — differing only in the <em>failure story</em></li>
+<li>Simplex's bet, and why it's the right bet for a committee our size: simplicity is a feature you can ship</li>
+</ul>
+</div>
+
+## The room where the problem got its name
+
+1982. There are no blockchains and no validators; the stakes are airplanes. The
+researchers are building fault-tolerant flight control systems, where a broken sensor
+doesn't politely crash — it tells the left computer one thing and the right computer
+another. Leslie Lamport needs the field to care, so he wraps the problem in a story
+about generals who must attack together while some of them are traitors. The story
+sticks so hard the field is named after it. You met it in chapter 2, wearing our cast.
+
+Three years later, theory slams the other door: the **FLP impossibility** (1985 — you
+met it in a chapter-2 aside) proves that in a fully asynchronous network, no
+deterministic protocol can guarantee agreement if even *one* participant may crash. Not
+one traitor. One crash. So every protocol you're about to meet stands on the same
+dodge: assume the network *eventually* behaves (that's what timeouts encode), make
+safety unconditional, and let liveness wait for the weather. You already know this
+trade — it's chapter 2's "sacrifice liveness, never safety", born here.
+
+The map below is the whole chapter in one picture. Diamonds are theory — results about
+what cannot be done. Circles are protocols — running code, each one a reaction. Click
+any moment (buttons work too): the card shows what pain it **answered** and what pain
+it **left behind**. First thing to try: click PBFT, read its "left behind" line, then
+click Tendermint — the card you're reading is the reply.
+
+<W kind="lineage" />
+
+## 1999: it actually works
+
+For seventeen years after the generals, byzantine agreement stays an academic sport —
+protocols exist, but with assumptions or costs nobody would deploy. Then Castro and
+Liskov publish *Practical Byzantine Fault Tolerance*, and the title is a provocation
+aimed squarely at their own field. PBFT runs a byzantine-fault-tolerant network
+filesystem about 3% slower than the plain one. The argument "BFT is hopelessly
+academic" dies that year.
+
+The design: one **stable leader** drives an all-to-all, two-round vote for every
+decision. Fast, clean — until the leader fails. Then a separate subprotocol, the
+**view change**, elects a successor: every replica ships its accumulated evidence to
+the new leader, who must reconcile it all before normal life resumes. It's heavyweight,
+it's rarely exercised, and it fires precisely when the system is already having its
+worst day. Implementors came to fear it: the happy path is a straightforward build; the
+view change is where the correctness bugs live. Hold onto that trauma — it explains the
+next two decades.
+
+## 2014: open networks, real money
+
+Then blockchains happen, and the ground shifts twice. Bitcoin (2009) shows that an
+*open* network can hold money — but proof-of-work finality is probabilistic; even a
+deep block can in principle be unwound. And "the leader is basically trustworthy" stops
+being fundable the moment validators are anonymous strangers with incentives. BFT knew
+how to give real finality all along — it just had to survive outside the lab.
+
+**Tendermint** (Jae Kwon, 2014, soon joined by Ethan Buchman) carries it out there. The
+move that matters for our story: *there is no view-change subprotocol*. The proposer
+rotates **every block** as the normal course of business, and failure is handled with
+the same machinery as success — a timed-out validator votes *nil*, the round moves to
+the next proposer. One protocol for good days and bad days. The bill comes in two
+lines: to make constant rotation safe, validators obey a **locking rule** (roughly:
+once you've committed weight behind a block, you stay loyal to it until shown legal
+grounds to move) — subtle enough that its scrutiny took years — and the chain advances
+in lockstep, one fully-decided height at a time.
+
+## 2018: consensus goes industrial
+
+By 2018, committees want to be big. New chains are courting *hundreds* of validators —
+Facebook's Libra project (later Diem) wants that plus something a compliance department
+can love. At that scale, two old costs bite: all-to-all voting is O(n²) messages per
+decision, and even Tendermint-style rotation leaves leader-failure handling entangled
+with timing assumptions.
+
+**HotStuff** (2018, out of VMware research; industrialized as the Diem lineage) fixes
+both with one structural idea: make leader replacement *indistinguishable from normal
+operation*. Every view has a fresh leader anyway; votes flow **to** the leader, who
+aggregates them into a single compact certificate and proposes on top — so message cost
+is linear, and a "view change" is just… the next view starting. Then it chains views
+into a pipeline so each message does triple duty. Elegant, scalable, genuinely
+industrial. The price: a **third phase** before finality (the fee for never having to
+wait out conservative timers), and pipelining welds views together so edge cases arrive
+three at a time. The complexity didn't disappear — it changed address, from an election
+subprotocol into relentless certificate bookkeeping.
+
+## 2023: back to something you can hold
+
+Which brings us to the reaction to *all* of that. **Simplex** (Chan & Pass, 2023) reads
+like a protocol designer cleaning their desk: no locks, no election, no pipeline
+obligations, no aggregation trees. A rotating leader proposes, everyone broadcasts
+votes — and one sharp idea carries the whole design: **failure is a first-class
+outcome**. If a view goes wrong, you vote that it's dead, and a quorum of those votes
+is a *certificate that the view failed* — the same currency as a certified block. The
+chain always moves on evidence, never on silence. (Our code calls that vote
+`nullify`; you'll spend most of the next chapter pressing it.)
+
+What does Simplex give up? All-to-all voting: O(n²) messages per view. A committee of
+4–40 never feels it; a committee of 400 would. That's not an oversight — it's the
+thesis, priced honestly:
+
+> At committee scale, simplicity isn't a compromise — it's the feature. A protocol you
+> can hold in one head is a protocol you can implement, test, and operate *correctly*.
+
+## One skeleton, four costumes
+
+Blur your eyes and all four protocols are the same machine: a rotating pen, quorum
+votes, certificates chaining blocks together, and some rule for surviving a view where
+nothing good happens. The differences live almost entirely in one column of this table
+— and that's the most practical lesson this chapter has to offer. When you evaluate
+*any* consensus design, skip the happy path (they are all fine) and read the failure
+story first.
+
+| protocol | leader | when a view fails | votes travel | finality, happy path |
+| --- | --- | --- | --- | --- |
+| PBFT (1999) | stable until suspected | election subprotocol | all-to-all | 2 vote rounds |
+| Tendermint (2014) | rotates every height | time out, vote nil, carry locks | all-to-all | 2 vote rounds, lockstep |
+| HotStuff (2018) | rotates every view | next view simply begins | through the leader, aggregated | 3 chained phases |
+| Simplex (2023) | rotates every view | vote to skip; failure is certified | all-to-all | 2 vote rounds |
+
+<details class="aside">
+<summary>For the rigor-minded: what the table smooths over</summary>
+
+Three honest elisions. First, Tendermint *also* votes on failure — the nil votes — so
+"vote to skip" isn't unique to Simplex; the real distinction is where safety lives.
+Tendermint carries it in each validator's private lock state, which peers must reason
+about; Simplex carries it in the certified skip itself, so the evidence is public and
+portable and there is no lock discipline at all. Second, "rotates every height" vs
+"every view": Tendermint decides one height at a time (rounds repeat within a height
+until it lands), while HotStuff and Simplex run one endless sequence of views with
+candidate blocks in flight — chapter 4 untangles views, heights, and epochs properly.
+Third, protocol comparison is genuinely a research field; the table states each
+design's own headline claims, not a benchmark. The reference docs make the same
+disclaimer — this guide follows their lead and points at the papers for anything
+sharper.
+
+</details>
+
+## Your turn: reinvent all of it
+
+You now know enough to *design* these protocols, not just recognize them — and that's
+worth proving to yourself. The workbench below has three dials: who leads, what happens
+when a view fails, how votes travel. Set them any way you like; every combination gets
+an honest verdict, hand-written from the history you just read. The dials start where
+history started: 1999. Missions:
+
+1. Rediscover all four protocols from the timeline — the medallion strip keeps score.
+2. A fifth protocol is hiding on the board — a beloved teaching protocol you haven't
+   met. Find it.
+3. The real mission: find a combination that beats Simplex *for a committee of 4–40*
+   without paying somewhere else. Take your time. Read every verdict. The board wins —
+   and once you can articulate why, you have this chapter.
+
+<W kind="bft-designer" />
+
+<div class="takeaways">
+<h3>The four things to keep</h3>
+<ul>
+<li>The family is a chain of reactions: PBFT made BFT practical; Tendermint made it open and ceremony-free; HotStuff made it scale; Simplex made it <em>simple again</em>. Each fix left the next pain behind.</li>
+<li>One skeleton everywhere — rotating leaders, quorum votes, certificates. Protocols differ in the <strong>failure story</strong>; always read that part first.</li>
+<li>FLP is why every one of them leans on timeouts: certainty is impossible, so safety is unconditional and liveness waits for the network. Patience is the currency.</li>
+<li>Simplex's bet, and ours: at committee scale, O(n²) messages are cheap and human comprehension is not. Failure certified as a first-class vote is what makes the protocol fit in your head.</li>
+</ul>
+</div>
+
+## Where this lives in our stack
+
+- The protocol our committee actually runs is Simplex — the operational five-minute
+  version lives in <span class="pathref">docs/src/consensus/intro.md</span> ("Simplex
+  in five minutes"), which also links the paper. After this chapter, that section
+  should read as an old friend.
+- The engine implementing it comes from **commonware**, a library of composable
+  consensus primitives — deliberately a *library*, not a framework, which is a design
+  stance you'll unpack in the commonware chapter. The same intro page ("What commonware
+  provides") lists exactly which parts we stand on.
+- PBFT, Tendermint, and HotStuff appear nowhere in our repository — and that's this
+  chapter's quiet point: their *vocabulary* is everywhere. When a design review says
+  "that's basically a view change" or "this smells like locking", or a post-mortem
+  from another ecosystem crosses your feed, you now have the references.
+
+**Next:** enough history. Chapter 4 puts a live Simplex committee on your screen —
+views ticking, three kinds of votes, leaders you can kill mid-proposal — and a mission
+list that ends with you trying, and failing, to fork it.
