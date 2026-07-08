@@ -1,0 +1,10 @@
+---
+// Widget placeholder. The chapter layout's script hydrates every [data-widget]
+// element after the page loads (see src/widgets/index.ts for the registry).
+interface Props {
+  kind: string;
+}
+const { kind } = Astro.props;
+---
+
+<div class="widget" data-widget={kind}></div>

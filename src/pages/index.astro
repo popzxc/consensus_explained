@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { CAST, CHAPTERS } from '../site';
+---
+
+<Base title="Consensus, Explained">
+  <main class="container cover">
+    <h1>Consensus, Explained</h1>
+    <p class="subtitle">
+      An interactive field guide to BFT consensus, for engineers working on
+      zksync-os-server. No prior consensus background assumed — bring only
+      curiosity and a healthy distrust of your fellow validators.
+    </p>
+
+    <p>
+      Our sequencer is becoming a <strong>committee</strong>: several validators, run by
+      operators who don't trust each other, jointly producing one chain. The protocol is
+      Simplex, the stack is commonware, and the whole thing is already running in the repo.
+      This guide exists so that the ideas underneath it — quorums, views, certificates,
+      epochs — feel <em>obvious</em> to you, not arcane.
+    </p>
+    <p>
+      Every chapter is built around things you can poke: simulations you can break,
+      protocols you can sabotage, cryptography that runs for real in your browser. Reading
+      is optional equipment here; the point is to <strong>play until it clicks</strong>, then follow
+      the links into the real code and the reference docs
+      (<span class="pathref">docs/src/consensus/</span> in the repo).
+    </p>
+
+    <h2>The committee</h2>
+    <p>
+      Four validators star in every diagram and every simulation in this guide. Learn their
+      colors once — they keep them forever.
+    </p>
+    <div class="cast-strip">
+      {CAST.slice(0, 4).map((m) => (
+        <div class="cast-card">
+          <div class="avatar" style={`background:${m.color}`}>{m.name[0]}</div>
+          <div class="cname" style={`color:${m.color}`}>{m.name}</div>
+          <div class="cblurb">{m.blurb}</div>
+        </div>
+      ))}
+    </div>
+
+    <h2 id="chapters">Chapters</h2>
+    <ul class="toc">
+      {CHAPTERS.map((c, i) => (
+        <li class={c.status}>
+          <span class="num">{String(i + 1).padStart(2, '0')}</span>
+          {c.status === 'live' ? (
+            <a href={`/chapters/${c.slug}/`}>{c.title}</a>
+          ) : (
+            <span class="title">{c.title}</span>
+          )}
+          <span class="tagline">{c.tagline}</span>
+          <span class={`pill ${c.status}`}>{c.status === 'live' ? 'read' : 'soon'}</span>
+        </li>
+      ))}
+    </ul>
+
+    <p style="color: var(--muted); font-size: 0.9rem">
+      This is not a research curriculum, and it will not make you a consensus researcher.
+      It aims for something more useful: that when you touch the sequencer, read the
+      consensus code, or get paged about a stalled view, the system's behavior feels
+      <em>reasonable</em> to you — because you know what promises it keeps and what
+      arithmetic keeps them.
+    </p>
+  </main>
+</Base>

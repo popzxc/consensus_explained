@@ -1,0 +1,46 @@
+---
+// Base shell: header, footer, global CSS, and the cast palette as CSS variables
+// (single source of truth for colors is src/site.ts).
+import { CAST } from '../site';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'An interactive field guide to BFT consensus for zksync-os engineers.' } = Astro.props;
+
+const castVars = CAST.map(
+  (m) => `--cast-${m.name.toLowerCase()}: ${m.color};`
+).join(' ');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <title>{title}</title>
+    <style set:html={`:root { ${castVars} }`}></style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href="/">Consensus, Explained</a>
+        <a href="/#chapters">chapters</a>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="container">
+        A companion to the zksync-os-server reference docs
+        (<span class="pathref">docs/src/consensus/</span> in the repo) — this site builds the
+        intuition; those docs stay the source of truth for how our node works.
+      </div>
+    </footer>
+  </body>
+</html>

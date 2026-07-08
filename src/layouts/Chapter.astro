@@ -1,0 +1,75 @@
+---
+// Chapter layout: article width, kicker (chapter number), prev/next navigation,
+// and the one script that wakes up every widget on the page.
+import Base from './Base.astro';
+import { CHAPTERS } from '../site';
+
+interface Props {
+  frontmatter: {
+    title: string;
+    slug: string;
+    subtitle?: string;
+  };
+}
+const { frontmatter } = Astro.props;
+
+const index = CHAPTERS.findIndex((c) => c.slug === frontmatter.slug);
+const chapter = index >= 0 ? CHAPTERS[index] : undefined;
+const prev = index > 0 ? CHAPTERS[index - 1] : undefined;
+const next = index >= 0 && index < CHAPTERS.length - 1 ? CHAPTERS[index + 1] : undefined;
+const num = String(index + 1).padStart(2, '0');
+---
+
+<Base title={`${frontmatter.title} — Consensus, Explained`}>
+  <main class="container">
+    <p class="kicker">
+      Chapter {num}{chapter?.minutes ? ` · ~${chapter.minutes} min` : ''}
+    </p>
+    <h1>{frontmatter.title}</h1>
+    {frontmatter.subtitle && <p class="subtitle">{frontmatter.subtitle}</p>}
+
+    <slot />
+
+    <nav class="chapter-nav">
+      {
+        prev ? (
+          prev.status === 'live' ? (
+            <a href={`/chapters/${prev.slug}/`}>
+              <span class="dir">← previous</span>
+              {prev.title}
+            </a>
+          ) : (
+            <span class="soon-label">
+              <span class="dir">← previous (soon)</span>
+              {prev.title}
+            </span>
+          )
+        ) : (
+          <span />
+        )
+      }
+      {
+        next ? (
+          next.status === 'live' ? (
+            <a href={`/chapters/${next.slug}/`} style="text-align: right">
+              <span class="dir">next →</span>
+              {next.title}
+            </a>
+          ) : (
+            <span class="soon-label" style="text-align: right">
+              <span class="dir">next (soon)</span>
+              {next.title}
+            </span>
+          )
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </main>
+
+  <script>
+    import { hydrateWidgets } from '../widgets';
+    hydrateWidgets();
+  </script>
+</Base>
