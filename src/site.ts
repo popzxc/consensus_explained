@@ -98,4 +98,23 @@ export const CHAPTERS: Chapter[] = [
     status: 'live',
     minutes: 45,
   },
+  {
+    slug: 'registry',
+    title: 'The chain governs itself',
+    tagline: 'The on-chain validator registry — self-governance, and why config stays the floor.',
+    status: 'live',
+    minutes: 14,
+  },
+  {
+    slug: 'disaster',
+    title: 'DISASTER! — the worst can happen',
+    tagline: 'When settlement and consensus disagree, and the remedies ranked by trust spent.',
+    status: 'soon',
+  },
+  {
+    slug: 'more-disaster',
+    title: 'More DISASTER! — the other ways',
+    tagline: 'Development risks: the protocol, the library, our own glue — and what watches each.',
+    status: 'soon',
+  },
 ];

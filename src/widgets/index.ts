@@ -18,6 +18,8 @@ const REGISTRY: Record<string, () => Promise<(host: HTMLElement) => void>> = {
   'bug-sorter': () => import('./bugSorter').then((m) => m.initBugSorter),
   'chaos-anatomy': () => import('./chaosAnatomy').then((m) => m.initChaosAnatomy),
   'epoch-stepper': () => import('./epochStepper').then((m) => m.initEpochStepper),
+  'registry-modes': () => import('./registryModes').then((m) => m.initRegistryModes),
+  'stuck-chain': () => import('./stuckChain').then((m) => m.initStuckChain),
   'test-ladder': () => import('./testLadder').then((m) => m.initTestLadder),
   'overlay-tree': () => import('./overlayTree').then((m) => m.initOverlayTree),
   'triage-deck': () => import('./triageDeck').then((m) => m.initTriageDeck),
