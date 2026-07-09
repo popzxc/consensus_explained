@@ -18,6 +18,10 @@ const chapter = index >= 0 ? CHAPTERS[index] : undefined;
 const prev = index > 0 ? CHAPTERS[index - 1] : undefined;
 const next = index >= 0 && index < CHAPTERS.length - 1 ? CHAPTERS[index + 1] : undefined;
 const num = String(index + 1).padStart(2, '0');
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const chapterHref = (slug: string) => `${base}chapters/${slug}/`;
 ---
 
 <Base title={`${frontmatter.title} — Consensus, Explained`}>
@@ -34,7 +38,7 @@ const num = String(index + 1).padStart(2, '0');
       {
         prev ? (
           prev.status === 'live' ? (
-            <a href={`/chapters/${prev.slug}/`}>
+            <a href={chapterHref(prev.slug)}>
               <span class="dir">← previous</span>
               {prev.title}
             </a>
@@ -51,7 +55,7 @@ const num = String(index + 1).padStart(2, '0');
       {
         next ? (
           next.status === 'live' ? (
-            <a href={`/chapters/${next.slug}/`} style="text-align: right">
+            <a href={chapterHref(next.slug)} style="text-align: right">
               <span class="dir">next →</span>
               {next.title}
             </a>

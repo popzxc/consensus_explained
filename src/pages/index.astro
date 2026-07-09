@@ -1,6 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { CAST, CHAPTERS } from '../site';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const chapterHref = (slug: string) => `${base}chapters/${slug}/`;
 ---
 
 <Base title="Consensus, Explained">
@@ -48,7 +53,7 @@ import { CAST, CHAPTERS } from '../site';
         <li class={c.status}>
           <span class="num">{String(i + 1).padStart(2, '0')}</span>
           {c.status === 'live' ? (
-            <a href={`/chapters/${c.slug}/`}>{c.title}</a>
+            <a href={chapterHref(c.slug)}>{c.title}</a>
           ) : (
             <span class="title">{c.title}</span>
           )}
