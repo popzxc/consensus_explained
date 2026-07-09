@@ -1,5 +1,18 @@
 # Consensus, Explained
 
+I am working on integration of consensus for [zksync](https://github.com/matter-labs/zksync-os-server), and
+the problem I have is that the team lacks experience with consensus-driven chains. To onboard the team
+and make it easier for them to operate consensus-based chains, I've decided to write this book.
+
+Idea, structure, shape are mine, implementation is by Claude Fable 5.
+
+The book is intentionally tied to the implementation I'm going to present to the team, but it should (hopefully)
+be interesting as a stand-alone artifact too.
+
+You can find it hosted at [https://popzxc.github.io/consensus_explained](https://popzxc.github.io/consensus_explained).
+
+---
+
 An interactive field guide to BFT consensus for engineers working on
 [zksync-os-server](https://github.com/matter-labs/zksync-os-server) — the intuition
 layer that makes the reference docs (`docs/src/consensus/` in that repo) and the
