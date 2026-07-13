@@ -1,6 +1,13 @@
 // Widget: the triage deck — five pages, and what to check first.
 //
-// Each card is a paging scenario played against a small dashboard excerpt.
+// Each card is a paging scenario played against a small dashboard excerpt,
+// rendered as actual dashboard tiles — a staleness gauge with the heartbeat
+// bound marked, counters that are red exactly when they mean adversary,
+// sparklines whose *shape* (flat, regular, climbing) is the signal. Reading
+// instruments instead of prose is the chapter's thesis, so the widget makes
+// the reader do it. The tile colors teach the vocabulary: gold = weather and
+// lag, red = strictly fault/adversary (invalid verdicts, evidence).
+//
 // The reader picks what to check first (every option can be explored; they
 // are marked "first", "useful, second", or "not where the answer lives"),
 // then makes the call and reads the diagnosis. The deck is authored from the
@@ -8,7 +15,7 @@
 // every reading is what that check would actually show, verified at writing
 // time. Framed as practice, not quiz: exploring wrong options is the point.
 
-import { frame, button, el } from './dom';
+import { frame, button, el, svg } from './dom';
 
 type Quality = 'first' | 'useful' | 'herring';
 
@@ -18,9 +25,19 @@ interface Option {
   reading: string; // what you see when you run this check
 }
 
+interface Tile {
+  label: string; // the metric's name, mono
+  value: string;
+  sub?: string;
+  state: 'plain' | 'warn' | 'alarm'; // gold = weather/lag · red = fault/adversary only
+  spark?: 'flat' | 'comb' | 'climb'; // the shape IS the signal
+  bar?: { value: number; bound: number }; // gauge with the alarm bound marked
+  dots?: { on: number; of: number };
+}
+
 interface Card {
   pager: string;
-  dash: string[]; // dashboard excerpt lines (mono)
+  tiles: Tile[]; // the dashboard excerpt, drawn
   options: [Option, Option, Option];
   call: string; // diagnosis + action
   lesson: string;
@@ -29,10 +46,10 @@ interface Card {
 const CARDS: Card[] = [
   {
     pager: 'PAGE · chain stalled: latest block is 14 minutes old (idle heartbeat: 10m)',
-    dash: [
-      'block staleness: 14m and climbing · every validator agrees',
-      'finalized view: frozen on all reachable nodes',
-      'fault evidence counters: 0',
+    tiles: [
+      { label: 'block staleness', value: '14m', sub: 'heartbeat bound: 10m · climbing', state: 'warn', bar: { value: 14, bound: 10 } },
+      { label: 'finalized view', value: 'frozen', sub: 'all reachable nodes agree', state: 'warn', spark: 'flat' },
+      { label: 'fault evidence', value: '0', sub: 'all counters', state: 'plain' },
     ],
     options: [
       {
@@ -56,10 +73,10 @@ const CARDS: Card[] = [
   },
   {
     pager: 'PAGE? · dashboard oddity: view counter climbing forever on a chain with no traffic',
-    dash: [
-      'blocks: none for 8 minutes (idle heartbeat: 10m)',
-      'nullifications: ticking steadily, ~one per leader timeout',
-      'skipped-view rate: elevated and perfectly regular',
+    tiles: [
+      { label: 'block staleness', value: '8m', sub: 'heartbeat bound: 10m — inside it', state: 'plain', bar: { value: 8, bound: 10 } },
+      { label: 'nullifications', value: '+1 / timeout', sub: 'steady as a metronome', state: 'plain', spark: 'comb' },
+      { label: 'skipped views', value: 'elevated', sub: 'perfectly regular', state: 'plain', spark: 'comb' },
     ],
     options: [
       {
@@ -79,14 +96,14 @@ const CARDS: Card[] = [
       },
     ],
     call: 'Not an incident. An idle chain is not a quiet chain: between heartbeats, views time out and rotate by design, and dashboards tick on a chain producing nothing. The alarm line is block staleness beyond the heartbeat plus a margin — and it hasn\'t crossed.',
-    lesson: 'Skipped views are a weather report. The signal is staleness against the heartbeat, never view churn.',
+    lesson: 'Skipped views are a weather report. The signal is staleness against the heartbeat, never view churn — and a perfectly regular sparkline is rhythm, not distress.',
   },
   {
     pager: 'PAGE · validator-2 cannot vouch: withhold verdicts climbing; chain healthy otherwise',
-    dash: [
-      'verify verdicts (withhold): +40/hour on validator-2 only',
-      'verify verdicts (invalid): 0 everywhere',
-      'chain: finalizing normally (quorum without validator-2)',
+    tiles: [
+      { label: 'verify: withhold', value: '+40/h', sub: 'validator-2 only', state: 'warn', spark: 'climb' },
+      { label: 'verify: invalid', value: '0', sub: 'everywhere', state: 'plain' },
+      { label: 'chain', value: 'finalizing', sub: 'quorum holds without validator-2', state: 'plain' },
     ],
     options: [
       {
@@ -106,14 +123,14 @@ const CARDS: Card[] = [
       },
     ],
     call: 'Withholds are this validator saying "I can\'t vouch yet" — here because its L1 view lags. Fix the L1 provider; the condition clears itself when the cause does. The committee never needed your urgency: it has quorum without validator-2, and the verdict labels told you this was lag, not attack.',
-    lesson: 'Withhold and invalid are different words on purpose: one means "my node lags", the other means "someone lied". Triage reads the label first.',
+    lesson: 'Withhold and invalid are different words on purpose: one means "my node lags", the other means "someone lied". Triage reads the label first — that\'s why the withhold tile is gold, not red.',
   },
   {
     pager: 'PAGE · red counter: invalid verify verdicts on three of four validators — during a rolling deploy',
-    dash: [
-      'verify verdicts (invalid): incrementing on every validator except the one just upgraded',
-      'proposer correlation: every rejected block was proposed by the upgraded node',
-      'rollout status: 1 of 4 binaries updated',
+    tiles: [
+      { label: 'verify: invalid', value: 'climbing', sub: 'every validator but one', state: 'alarm', spark: 'climb' },
+      { label: 'rejected proposals', value: '100%', sub: 'all from the upgraded node', state: 'alarm' },
+      { label: 'rollout', value: '1 / 4', sub: 'binaries updated', state: 'plain', dots: { on: 1, of: 4 } },
     ],
     options: [
       {
@@ -137,10 +154,10 @@ const CARDS: Card[] = [
   },
   {
     pager: 'PAGE · fault evidence: conflicting notarize votes recorded — culprit named: validator-3',
-    dash: [
-      'consensus activity (conflicting_notarize): 2, on every validator\'s counter',
-      'logs: evidence naming validator-3\'s key, twice, same view',
-      'chain: finalizing normally',
+    tiles: [
+      { label: 'conflicting_notarize', value: '2', sub: 'identical on every validator', state: 'alarm' },
+      { label: 'culprit', value: 'validator-3', sub: 'signed votes, twice, same view', state: 'alarm' },
+      { label: 'chain', value: 'finalizing', sub: 'normally', state: 'plain' },
     ],
     options: [
       {
@@ -170,6 +187,70 @@ const QUALITY_STYLE: Record<Quality, { tag: string; color: string }> = {
   herring: { tag: 'not where the answer lives', color: '#8b949e' },
 };
 
+const STATE_COLOR: Record<Tile['state'], string> = {
+  plain: 'var(--text, #e6edf3)',
+  warn: 'var(--gold)',
+  alarm: 'var(--danger)',
+};
+
+// ---- tile graphics: the shape is the signal --------------------------------
+
+function sparkSvg(kind: NonNullable<Tile['spark']>, color: string): SVGSVGElement {
+  const kids: SVGElement[] = [];
+  if (kind === 'flat') {
+    kids.push(svg('line', { x1: 2, y1: 8, x2: 62, y2: 8, stroke: color, 'stroke-width': 1.5 }));
+  } else if (kind === 'comb') {
+    for (let i = 0; i < 8; i++) {
+      kids.push(svg('line', { x1: 5 + i * 8, y1: 13, x2: 5 + i * 8, y2: 3, stroke: color, 'stroke-width': 1.5 }));
+    }
+  } else {
+    kids.push(svg('polyline', {
+      points: '2,13 14,13 14,10 26,10 26,8 38,8 38,5 50,5 50,3 62,3',
+      fill: 'none', stroke: color, 'stroke-width': 1.5,
+    }));
+  }
+  return svg('svg', { viewBox: '0 0 64 16', width: 64, height: 16, 'aria-hidden': 'true' }, ...kids);
+}
+
+function barSvg(cfg: NonNullable<Tile['bar']>, color: string): SVGSVGElement {
+  const scale = 92 / (cfg.bound * 1.5); // bound sits at 2/3 of the track
+  const fill = Math.min(92, cfg.value * scale);
+  const boundX = 2 + cfg.bound * scale;
+  return svg('svg', { viewBox: '0 0 96 16', width: 96, height: 16, 'aria-hidden': 'true' },
+    svg('rect', { x: 2, y: 6, width: 92, height: 4, rx: 2, fill: '#30363d' }),
+    svg('rect', { x: 2, y: 6, width: fill, height: 4, rx: 2, fill: color }),
+    svg('line', { x1: boundX, y1: 1, x2: boundX, y2: 15, stroke: '#8b949e', 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }),
+  );
+}
+
+function dotsRow(cfg: NonNullable<Tile['dots']>): SVGSVGElement {
+  const kids: SVGElement[] = [];
+  for (let i = 0; i < cfg.of; i++) {
+    kids.push(svg('circle', {
+      cx: 8 + i * 16, cy: 8, r: 4.5,
+      fill: i < cfg.on ? 'var(--accent)' : 'transparent',
+      stroke: i < cfg.on ? 'var(--accent)' : '#8b949e', 'stroke-width': 1.2,
+    }));
+  }
+  return svg('svg', { viewBox: '0 0 64 16', width: 64, height: 16, 'aria-hidden': 'true' }, ...kids);
+}
+
+function tileEl(t: Tile): HTMLElement {
+  const color = STATE_COLOR[t.state];
+  const border = t.state === 'plain' ? 'var(--border, #30363d)' : `color-mix(in srgb, ${color} 55%, transparent)`;
+  const kids: (Node | string)[] = [
+    el('div', { style: 'font-family: var(--mono); font-size: 0.62rem; color: #8b949e; margin-bottom: 0.1rem' }, t.label),
+    el('div', { style: `font-family: var(--mono); font-size: 0.95rem; color: ${t.state === 'plain' ? 'var(--text, #e6edf3)' : color}` }, t.value),
+  ];
+  if (t.bar) kids.push(barSvg(t.bar, t.state === 'plain' ? '#8b949e' : color));
+  if (t.spark) kids.push(sparkSvg(t.spark, t.state === 'plain' ? '#8b949e' : color));
+  if (t.dots) kids.push(dotsRow(t.dots));
+  if (t.sub) kids.push(el('div', { style: 'font-size: 0.65rem; color: #8b949e; margin-top: 0.1rem' }, t.sub));
+  return el('div', {
+    style: `border: 1px solid ${border}; border-radius: 8px; padding: 0.4rem 0.6rem; min-width: 118px; flex: 1 1 auto; display: flex; flex-direction: column; align-items: flex-start`,
+  }, ...kids);
+}
+
 export function initTriageDeck(host: HTMLElement): void {
   const { stage, controls, note } = frame(host, 'triage_deck — you are on call now');
 
@@ -180,7 +261,7 @@ export function initTriageDeck(host: HTMLElement): void {
   const pager = el('div', {
     style: 'margin: 0.7rem 1rem 0.4rem; padding: 0.5rem 0.8rem; border: 1px solid var(--gold); border-radius: 8px; font-family: var(--mono); font-size: 0.78rem; color: var(--gold)',
   });
-  const dash = el('div', { style: 'padding: 0 1rem 0.4rem; font-family: var(--mono); font-size: 0.72rem; color: #8b949e; display: flex; flex-direction: column; gap: 0.15rem' });
+  const dash = el('div', { style: 'padding: 0 1rem 0.45rem; display: flex; gap: 0.4rem; flex-wrap: wrap' });
   const optionsBox = el('div', { style: 'padding: 0 1rem; display: flex; flex-direction: column; gap: 0.35rem' });
   const panel = el('div', { class: 'readout', style: 'line-height: 1.55' });
   stage.append(pager, dash, optionsBox, panel);
@@ -189,7 +270,7 @@ export function initTriageDeck(host: HTMLElement): void {
     const c = CARDS[at]!;
     const seen = explored[at]!;
     pager.textContent = `${at + 1}/${CARDS.length} · ${c.pager}`;
-    dash.replaceChildren(...c.dash.map((l) => el('div', {}, `· ${l}`)));
+    dash.replaceChildren(...c.tiles.map(tileEl));
 
     optionsBox.replaceChildren(
       el('div', { style: 'font-size: 0.8rem; color: #8b949e; margin-bottom: 0.1rem' }, 'What do you check first?'),
@@ -226,7 +307,7 @@ export function initTriageDeck(host: HTMLElement): void {
       );
     } else {
       panel.replaceChildren(
-        el('div', { style: 'color: #8b949e' }, 'Read the page and the dashboard excerpt, then pick a first check. Wrong picks cost nothing here — that\'s why we practice.'),
+        el('div', { style: 'color: #8b949e' }, 'Read the page and the dashboard tiles, then pick a first check. Wrong picks cost nothing here — that\'s why we practice.'),
       );
     }
     callBtn.disabled = called[at] || explored[at]!.size === 0;
@@ -247,7 +328,7 @@ export function initTriageDeck(host: HTMLElement): void {
   note.append(
     el('span', {},
       'Five pages, one reflex: read the ', el('strong', {}, 'labels'), ' before touching anything — staleness vs heartbeat, withhold vs invalid, evidence vs everything else. ',
-      'The dashboard was designed so the first question answers itself.'),
+      'Gold means weather or lag; red is reserved for fault and adversary. The dashboard was designed so the first question answers itself.'),
   );
 
   // devtools/test handle
@@ -258,6 +339,7 @@ export function initTriageDeck(host: HTMLElement): void {
     at: () => at,
     panel: () => panel.textContent,
     cards: () => CARDS.length,
+    tiles: () => CARDS[at]!.tiles.map((t) => `${t.label}: ${t.value}`),
   };
 
   draw();

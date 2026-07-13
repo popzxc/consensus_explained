@@ -109,12 +109,14 @@ export const CHAPTERS: Chapter[] = [
     slug: 'disaster',
     title: 'DISASTER! — the worst can happen',
     tagline: 'When settlement and consensus disagree, and the remedies ranked by trust spent.',
-    status: 'soon',
+    status: 'live',
+    minutes: 15,
   },
   {
     slug: 'more-disaster',
     title: 'More DISASTER! — the other ways',
     tagline: 'Development risks: the protocol, the library, our own glue — and what watches each.',
-    status: 'soon',
+    status: 'live',
+    minutes: 13,
   },
 ];

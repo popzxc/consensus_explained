@@ -12,7 +12,7 @@
 // representative, its semantics verified against tools/chaos/README.md and
 // docs/src/consensus/testing.md at writing time.
 
-import { frame, button, el } from './dom';
+import { frame, button, el, svg } from './dom';
 
 type VState = 'up' | 'killed' | 'partitioned' | 'dead';
 
@@ -110,13 +110,61 @@ export function initChaosAnatomy(host: HTMLElement): void {
   let at = 0;
 
   const header = el('div', { style: 'padding: 0.7rem 1rem 0.2rem; font-weight: 600; font-size: 0.9rem' });
+  const timelineBox = el('div', { style: 'padding: 0 0.4rem' });
   const strip = el('div', { style: 'padding: 0 1rem 0.4rem; display: flex; gap: 0.4rem; flex-wrap: wrap' });
   const journalBox = el('div', { style: 'margin: 0 1rem 0.4rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border, #30363d); border-radius: 8px; font-family: var(--mono); font-size: 0.7rem; color: #8b949e' });
   const watcherBox = el('div', { style: 'margin: 0 1rem 0.5rem; padding: 0.45rem 0.7rem; border-radius: 8px; font-family: var(--mono); font-size: 0.72rem' });
   const narration = el('div', { class: 'readout', style: 'line-height: 1.55' });
-  stage.append(header, strip, journalBox, watcherBox, narration);
+  stage.append(header, timelineBox, strip, journalBox, watcherBox, narration);
+
+  // ---- the soak timeline: hours of wall-clock, one thin axis ---------------
+  // Each marker is a driver action at its journal moment; the current step's
+  // reach is bright, the future dim. In the buggy replay the end of the axis
+  // is the finding — and everything after it is frozen for capture, drawn
+  // exactly as the rig leaves it.
+  const MARKS: { x: number; label: string; step: number; kind: 'plain' | 'sanctioned' }[] = [
+    { x: 40, label: 'seed', step: 0, kind: 'plain' },
+    { x: 116, label: 'kill', step: 1, kind: 'plain' },
+    { x: 186, label: 'heal', step: 2, kind: 'plain' },
+    { x: 248, label: '2|2', step: 2, kind: 'sanctioned' },
+    { x: 318, label: 'heal', step: 3, kind: 'plain' },
+  ];
+  function drawTimeline(): void {
+    const kids: SVGElement[] = [];
+    const mono = 'var(--mono)';
+    const endX = 420;
+    kids.push(svg('line', { x1: 24, y1: 18, x2: 448, y2: 18, stroke: '#484f58', 'stroke-width': 1 }));
+    // The caption row sits below the marker-label row — they must not share y.
+    kids.push(svg('text', { x: 24, y: 48, fill: '#8b949e', 'font-size': 8, 'font-family': mono }, 'hours of wall-clock, under load →'));
+    for (const m of MARKS) {
+      const reached = at >= m.step;
+      const color = m.kind === 'sanctioned' ? 'var(--gold)' : '#8b949e';
+      kids.push(svg('line', { x1: m.x, y1: 12, x2: m.x, y2: 24, stroke: color, 'stroke-width': 1.4, opacity: reached ? 1 : 0.35 }));
+      kids.push(svg('text', { x: m.x, y: 34, 'text-anchor': 'middle', fill: color, 'font-size': 8.5, 'font-family': mono, opacity: reached ? 1 : 0.35 }, m.label));
+    }
+    const atEnd = at === steps.length - 1;
+    if (buggy) {
+      // the unexpected death: a marker no journal entry covers
+      kids.push(svg('text', { x: endX, y: 34, 'text-anchor': 'middle', fill: 'var(--danger)', 'font-size': 8.5, 'font-family': mono, opacity: atEnd ? 1 : 0.35 }, '✖ finding'));
+      kids.push(svg('line', { x1: endX, y1: 12, x2: endX, y2: 24, stroke: 'var(--danger)', 'stroke-width': 1.6, opacity: atEnd ? 1 : 0.35 }));
+      if (atEnd) {
+        kids.push(svg('rect', { x: endX, y: 8, width: 448 - endX, height: 20, fill: 'color-mix(in srgb, var(--danger) 10%, transparent)', stroke: 'var(--danger)', 'stroke-width': 0.8, 'stroke-dasharray': '3 2' }));
+        kids.push(svg('text', { x: 448, y: 48, 'text-anchor': 'end', fill: 'var(--danger)', 'font-size': 8, 'font-family': mono }, 'frozen for capture — no more healing'));
+      }
+    } else {
+      kids.push(svg('text', { x: endX, y: 34, 'text-anchor': 'middle', fill: '#8b949e', 'font-size': 8.5, 'font-family': mono, opacity: atEnd ? 1 : 0.35 }, 'exit 0'));
+      kids.push(svg('line', { x1: endX, y1: 12, x2: endX, y2: 24, stroke: '#8b949e', 'stroke-width': 1.4, opacity: atEnd ? 1 : 0.35 }));
+    }
+    timelineBox.replaceChildren(svg('svg', {
+      viewBox: '0 0 470 52',
+      role: 'img',
+      'aria-label': 'Soak timeline: driver actions as ticks on a wall-clock axis — seed, kill, heal, a sanctioned 2-2 partition, heal — ending in exit 0 on a clean run, or in a finding that freezes the scene on the buggy one.',
+      style: 'width: 100%; height: auto; display: block',
+    }, ...kids));
+  }
 
   function draw(): void {
+    drawTimeline();
     const s = steps[at]!;
     header.textContent = `step ${at + 1}/${steps.length} — ${s.title}`;
     strip.replaceChildren(

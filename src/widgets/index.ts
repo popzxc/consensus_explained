@@ -23,6 +23,8 @@ const REGISTRY: Record<string, () => Promise<(host: HTMLElement) => void>> = {
   'test-ladder': () => import('./testLadder').then((m) => m.initTestLadder),
   'overlay-tree': () => import('./overlayTree').then((m) => m.initOverlayTree),
   'triage-deck': () => import('./triageDeck').then((m) => m.initTriageDeck),
+  'fork-drill': () => import('./forkDrill').then((m) => m.initForkDrill),
+  'trust-ladder': () => import('./trustLadder').then((m) => m.initTrustLadder),
   'verify-stepper': () => import('./verifyStepper').then((m) => m.initVerifyStepper),
   'seam-stack': () => import('./seamStack').then((m) => m.initSeamStack),
   determinism: () => import('./determinism').then((m) => m.initDeterminism),
